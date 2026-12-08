@@ -1,0 +1,10 @@
+stack({boardThicknessMm:1.6,fallbackCopperThicknessOz:1,layers:[{kind:'copper',name:'TOP'},{kind:'copper',name:'BOTTOM'}]});
+onlyNets('+3V3_PERIPH','MOTOR_P','LORA_TX','I2C_SDA');
+clearRouting({nets:['+3V3_PERIPH','MOTOR_P','LORA_TX','I2C_SDA'],items:['tracks','vias']});
+clearRouting({nets:['GND'],items:['tracks','vias','zones']});
+powerNet('+3V3_PERIPH',{maxCurrentA:0.6,maxTempRiseC:10,priority:'critical',viaPreference:'avoid'});
+powerNet('MOTOR_P',{maxCurrentA:0.2,maxTempRiseC:10,viaPreference:'avoid'});
+signalNet('LORA_TX',{viaPreference:'avoid'});
+signalNet('I2C_SDA',{viaPreference:'avoid'});
+plane({net:'GND',layers:'OUTER',region:board(),zone:{clearanceMm:0.254,padConnection:{mode:'solid'},removeIslandsBelowMm2:2},stitching:{gridMm:5,maxVisibleViaDistanceMm:2,via:{diameterMm:0.61,drillMm:0.305},viaInPad:false}});
+runAll();

@@ -1,0 +1,1 @@
+{"gatewayUrl":"http://192.168.4.1","pollMs":2000,"staleSeconds":45,"port":8082,"backend":"http://127.0.0.1:8083","ingestion":"http://127.0.0.1:5055","nodes":[{"radioId":1,"uniqueId":"NODE_001"},{"radioId":2,"uniqueId":"NODE_002"},{"radioId":4,"uniqueId":"NODE_003"}]}

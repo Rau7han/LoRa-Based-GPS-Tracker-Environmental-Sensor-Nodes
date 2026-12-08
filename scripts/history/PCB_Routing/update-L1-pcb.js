@@ -1,0 +1,5 @@
+const d=await eda.dmt_SelectControl.getCurrentDocumentInfo();if(d.uuid!=='8b1d187d9af5d565')throw Error('Wrong page');
+const c=(await eda.pcb_PrimitiveComponent.getAll()).find(c=>c.getState_Designator()==='L1');if(c.getState_ManufacturerId()!=='NR3015T1R5N')throw Error('L1 changed');
+const props={...c.getState_OtherProperty(),Value:'2.2uH',Tolerance:'±20%','Rated Current':'1.48A','Saturation Current (Isat)':'1.48A (30% L drop)','DC Resistance (DCR)':'72mohm max; 60mohm typ',Datasheet:'https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/610/NR3015T2R2M_SS.pdf','LCSC Part Name':'NR3015T2R2M 2.2uH ±20% 1.48A',Description:'Taiyo Yuden NR3015T2R2M; existing compatible footprint retained','EasyEDA Copilot Part Ref':'{"uuid":"cb8a20cc477f4c508592bc278f39e8a3","libraryUuid":"lcsc"}'};
+await eda.pcb_PrimitiveComponent.modify(c.getState_PrimitiveId(),{manufacturer:'Taiyo Yuden',manufacturerId:'NR3015T2R2M',supplier:'LCSC',supplierId:'C86423',otherProperty:props});
+const n=await eda.pcb_PrimitiveComponent.get(c.getState_PrimitiveId());return {mpn:n.getState_ManufacturerId(),props:n.getState_OtherProperty(),erc:await eda.pcb_Drc.check(true,false,true)};

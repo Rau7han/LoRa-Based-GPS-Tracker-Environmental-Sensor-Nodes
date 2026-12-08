@@ -1,0 +1,3 @@
+const d=await eda.dmt_SelectControl.getCurrentDocumentInfo();if(d.uuid!=='8b1d187d9af5d565')throw Error('Wrong board');
+const moves=[{"id": "2d65984e355f8d0c", "ref": "J1", "y": 878.3858267716535}, {"id": "1c55d23674f50e95", "ref": "MOT1", "y": 889.8031496062993}, {"id": "56a7ba2be4c1f2f9", "ref": "U1", "y": 727.007874015748}, {"id": "549860b82e3aa79f", "ref": "U4", "y": 820.7874015748033}];for(const m of moves)await eda.pcb_PrimitiveComponent.modify(m.id,{y:m.y});
+await eda.pcb_PrimitiveDimension.modify('f295757bdd86d6b0',{coordinateSet:[36,24,41,24,41,-24,36,-24].map(x=>x/.0254),precision:2});await eda.pcb_PrimitiveDimension.modify('3ae46aa154931b3d',{coordinateSet:[-36,24,-36,30,36,30,36,24].map(x=>x/.0254),precision:2});return moves;

@@ -1,0 +1,8 @@
+{
+  "repository": "https://github.com/traccar/traccar-web",
+  "tag": "v6.18.0",
+  "revision": "b168d6e40a5336f28dccfaa360d07309f4b8f85f",
+  "localForkCommit": "7d7b2eb880b0368a351f7cf9d72b04b46d11ab49",
+  "patchSha256": "5f4e2d2d093c0913e725b52453ce39d15ed33d51054a8e168d7651df1b8adde5",
+  "workingTreeChangesIncluded": true
+}

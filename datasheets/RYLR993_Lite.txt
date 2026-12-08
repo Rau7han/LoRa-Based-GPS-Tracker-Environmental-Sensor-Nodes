@@ -1,0 +1,335 @@
+                                              15-NOV-2024 56312E32
+
+
+
+
+RYLR993_Lite
+
+868/915MHz LoRaWAN® & Proprietary Transceiver Module
+Lite Evaluation Board
+Datasheet
+                                                                                 RYLR993_Lite
+                    868/915MHz LoRaWAN® & Proprietary Transceiver Module Lite Evaluation Board
+
+
+
+
+PRODUCT DESCRIPTION
+The RYLR993_Lite 868/915MHz LoRaWAN® & Proprietary Transceiver Module feature the LoRa long
+range modem that provides ultra-long range spread spectrum communication and high interference
+immunity whilst minimising current consumption.
+
+
+
+FEATURES
+•   ST STM32WLE5CCU6 256KB flash Industrial LoRa® SOC Engine.
+•   Customized firmware design service is available.
+•   AT Command over UART interface
+•   High sensitivity.
+•   Temperature sensor.
+•   Low power consumption.
+•   AES128 CCM Data encryption
+•   LoRaWAN® class A, B & C support
+•   LoRaWAN® and LoRa® Proprietary selection.
+•   Support bands : US915, EU868, AS923, IN865, KR920, RU864
+•   Support REYAX RYLR998 proprietary mode
+
+
+
+APPLICATIONS
+•   IoT Applications
+•   Mobile Equipment
+•   Home Security
+•   Industrial Monitoring and Control Equipment
+•   Car Alarm
+
+
+
+
+Copyright © 2022, REYAX TECHNOLOGY CO., LTD.                                                     2
+                                                                                   RYLR993_Lite
+                    868/915MHz LoRaWAN® & Proprietary Transceiver Module Lite Evaluation Board
+
+
+
+
+SPECIFICATION
+             Item                   Min.       Typical   Max.   Unit               Condition
+    VDD Power Supply                 3           3.3     3.6     V
+    VBAT Power Supply               2.7          3.3     3.6     V
+    Frequency Accuracy                          ±10             ppm    at 25°C ±3°C
+
+    RF Output Power Range            -4          20       22    dBm
+    RF Harmonic                                          -36    dBm
+    RF sensitivity                  -138                        dBm
+    RF Input Level                                        10    dBm
+    Filter insertion loss            1            2       3      dB
+    Frequency Range                 820        868/915   960    MHz
+    Transmit Current                             140            mA     RFOP = +22 dBm
+    Class A Current                               5              uA
+    Class B & C Current                           5             mA
+
+    Baud rate                                   9600            bps     8, N, 1
+    Temperature sensor                           2              °C
+    Accuracy
+
+    Digital input level high        0.8                  VDD     V     VIH
+    Digital input level low                              0.2     V     VIL
+    Digital output level high       0.9                          V     VOH         Imax = 1 mA
+    Digital output level low                             0.1     V     VOL        Imax = -1 mA
+    Operating Temperature           -40          25      +85     ˚C
+
+
+
+*For more detail, please refer to the REYAX RYLR993 information.
+
+
+
+
+Copyright © 2022, REYAX TECHNOLOGY CO., LTD.                                                      3
+                                                                                    RYLR993_Lite
+                    868/915MHz LoRaWAN® & Proprietary Transceiver Module Lite Evaluation Board
+
+
+
+
+PIN DESCRIPTION
+
+
+
+
+                                      Pin5 GND
+
+
+                                      Pin1 VDD
+
+
+
+
+             Pin         Name                  I/O                      Condition
+         1         VDD                  I            Power Supply
+         2         NRST                 I            Low reset trigger input
+         3         RXD                  I            UART Data Input
+         4         TXD                  O            UART Data Output
+         5         GND                  -            Ground
+
+
+
+
+Copyright © 2022, REYAX TECHNOLOGY CO., LTD.                                                       4
+                                                                                                                                                                                                                                                                                                                                                                                                                                                             5
+                                                                                                                                                                                                                                                                                                                                                                                                                         Website : http://reyax.com
+                                                                                                                                                                                                                                                                                                                                                                                                                         E-mail : sales@reyax.com
+               868/915MHz LoRaWAN® & Proprietary Transceiver Module Lite Evaluation Board
+RYLR993_Lite
+
+
+
+
+                                                                                                                                                        CON1
+                                                                                                                                                        HIROSE U.FL-R-SMT-1
+                                                                                                                                                                                                                                                                                                                   CON2
+                                                                                                                                                                                                                                                                                                                   NC
+                                                                                                                                                                                                                                                                                                                          1                 VDD
+                                                                                                                                                                                                                                                                                                                          2      PA13/JTMS-SWDIO
+                                                                                                                                                                                                                                                                                                                                 PA14/JTCK-SWCLK
+                                                                                                                                                                                      TXD
+
+
+
+
+                                                                                                                                                                                                                                                                                                                          3
+                                                                                                                                                                              RXD
+                                                                                                                                                        RF
+
+
+
+
+                                                                                                                                                                                                                                                                                                                          4      NRST
+                                                                                                                                                                                                                                                                                                                          5
+                                                                                                                               U1
+                                                                                                                                                 44
+
+                                                                                                                                                        43
+
+                                                                                                                                                                42
+
+                                                                                                                                                                       41
+
+                                                                                                                                                                              40
+
+                                                                                                                                                                                      39
+
+                                                                                                                                                                                              38
+
+                                                                                                                                                                                                     37
+
+                                                                                                                                                                                                             36
+
+                                                                                                                                                                                                                     35
+
+                                                                                                                                                                                                                             34
+
+                                                                                                                                                                                                                                     33
+
+
+
+
+                                                                                                                               REY AX RY LR993
+                                                                                                                                                                                PA3
+
+                                                                                                                                                                                        PA2
+
+                                                                                                                                                                                               PA1
+
+                                                                                                                                                                                                      PA0
+
+                                                                                                                                                                                                              PB8
+
+                                                                                                                                                                                                                      PB7
+
+                                                                                                                                                                                                                              PB6
+
+                                                                                                                                                                                                                                      PB5
+                                                                                                                                                         RF
+                                                                                                                                                  GND
+
+
+
+                                                                                                                                                                 GND
+
+                                                                                                                                                                        GND
+
+
+
+
+                                                                                                                                                                                                                                                                                                                   VDD
+
+
+
+
+                                                                                                                                                                                                                                                                                                                                                                      1
+
+                                                                                                                                                                                                                                                                                                                                                                          2
+
+                                                                                                                                                                                                                                                                                                                                                                                   3
+
+                                                                                                                                                                                                                                                                                                                                                                                         4
+
+                                                                                                                                                                                                                                                                                                                                                                                               5
+                                                                                                                                      1                                                                                                              32
+                                                                                                                                          GND                                                                                                 GND                                                                                                                                                  CON3
+                                                                                                                                      2                                                                                                              31                                                                                                                                            90 degree 6 pin
+                                                                                                                                          PA6                                                                                                 PB3
+
+
+
+
+                                                                                                                                                                                                                                                                                                                                                                          NRST
+
+                                                                                                                                                                                                                                                                                                                                                                                   RXD
+
+                                                                                                                                                                                                                                                                                                                                                                                         TXD
+                                                                                                                                      3                                                                                                              30
+                                                                                                                                          PA7                                                                                                 PB4
+                                                                                                                                      4                                                                                                              29
+                                                                                                                                          PA8                                                                                                 PA15                                                                       C1              C2              C3           C4
+                                                                                                                                      5                                                                                                              28                                                                  47uF 0603       47uF 0603       0.1uF        100pF
+                                                                                                                     R10 10K              PA9                                                                                                 GND
+                                                                                                                                      6                                                                                                              27     PA14/JTCK-SWCLK        B1
+                                                                                                                                          PH3                                                                             PA14/JTCK-SWCLK                                          SKQGADE010
+                                                                                                                                      7                                                                                                              26     NRST
+                                                                                                                                          GND                                                                                                NRST
+                                                                                                                                      8                                                                                                              25
+                                                                                                                                          GND                                                                                                PC13
+                                                                                                                                      9                                                                                                              24     PA13/JTMS-SWDIO
+                                                                                                                                          GND                                                                             PA13/JTMS-SWDIO                                              VDD
+                                                                                                                                     10                                                                                                              23
+                                                                                                                                          GND                                                                                                 GND
+                                                                                                                                                                                                                                                                                              LED1         VDD
+                                                                                                                                                                                                                                                                                              RED 0805
+                                                                                                                                                         VBAT
+
+
+
+
+                                                                                                                                                                                                      PB12
+
+                                                                                                                                                                                                              PA10
+
+                                                                                                                                                                                                                      PA11
+
+                                                                                                                                                                                                                              PA12
+                                                                                                                                                  GND
+
+
+
+
+                                                                                                                                                                                                                                      GND
+                                                                                                                                                                 VDD
+
+                                                                                                                                                                        VDD
+
+                                                                                                                                                                                VDD
+
+                                                                                                                                                                                        PB0
+
+                                                                                                                                                                                               PB2
+                                                                                            RYLR993_Lite SCHEMATIC
+
+
+
+
+                                                                                                                                                                                                                                                                                                                  LED2                  VDD
+                                                                                                                                                                                                                                                                                                                  GREEN 0805
+                                                                                                                                                 11
+
+                                                                                                                                                        12
+
+                                                                                                                                                                13
+
+                                                                                                                                                                       14
+
+                                                                                                                                                                              15
+
+                                                                                                                                                                                      16
+
+                                                                                                                                                                                              17
+
+                                                                                                                                                                                                     18
+
+                                                                                                                                                                                                             19
+
+                                                                                                                                                                                                                     20
+
+                                                                                                                                                                                                                             21
+
+                                                                                                                                                                                                                                     22                                                      R4
+                                                                                                                                                                                                                                                                                             1K
+                                                                                                                                                                                                                                                                                                                                               LED3
+                                                                                                                                                                                                                                                                                                                                               BLUE 0805
+                                                                                                                                                                                                                                                                              R5                                 R6
+                                                                                                                                                                                                                                                                              1K             Q1                  1K
+
+
+
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                      Copyright © 2022, REYAX TECHNOLOGY CO., LTD.
+                                                                                                                                                                                                                                                     LINK                                    AO3418
+                                                                                                                                                        R3 0                                                                                                                                          R7                                      R8
+                                                                                                                                      VBAT                                                                                                                                                            1K         Q2                           1K
+                                                                                                                                                                                                                                                     RF_TX_ACTIVE                                                AO3418
+                                                                                                                                                                                                                                                                                                                           R9
+                                                                                                                                                                       VDD                                                                                                                                                 1K                 Q3
+                                                                                                                                                                                                                                                     RF_RX_ACTIVE                                                                             AO3418
+                                                                                                                                                                                                                       R2
+                                                                                                                                                                                                                       NC
+                                                                                                                                                                                                                                            VDD
+                                                                                                                                                                                                             R1
+                                                                                                                                                                                                             NC
+                                                                                                                                                                                                                                                                                                                              Title
+                                                                                                                                                                                                                                                                                                                                        RYLR993_Lite
+                                                                                                                                                                                                                                                                                                                              Size     Document Number                                                           Rev
+                                                                                                                                                                                                                                                                                                                                 Custom<Doc>                                                                       1.2
+                                                                                                                                                                                                                                                                                                                              Date:      Friday , December 13, 2024              Sheet         1     of     1
+

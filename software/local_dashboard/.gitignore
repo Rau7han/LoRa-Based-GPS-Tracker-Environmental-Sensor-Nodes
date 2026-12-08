@@ -1,0 +1,9 @@
+runtime/
+config/local.json
+reports/*.log
+reports/*private*
+node_modules/
+*.pid
+
+__pycache__/
+*.pyc

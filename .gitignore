@@ -1,0 +1,32 @@
+# Secrets and local state
+.env
+.env.*
+!.env.example
+secrets.h
+secrets.json
+credentials.json
+admin.json
+config/local.json
+*.pem
+*.key
+*.p12
+*.pfx
+# Generated dependencies, builds and private telemetry
+node_modules/
+runtime/
+build/
+dist/
+.venv/
+__pycache__/
+.cache/
+*.pyc
+*.log
+*.pid
+*.tmp
+*.bak
+*.lck
+*.bin
+*.elf
+*.hex
+*.uf2
+.DS_Store

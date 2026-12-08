@@ -1,0 +1,2 @@
+const cs=await eda.sch_PrimitiveComponent.getAll(); const ws=await eda.sch_PrimitiveWire.getAll();let rows=[];
+for (const p of [...cs,...ws]) {const as=await eda.sch_PrimitiveAttribute.getAll(p.getState_PrimitiveId()); for(const a of as) rows.push({id:a.getState_PrimitiveId(),parent:a.getState_ParentPrimitiveId(),key:a.getState_Key(),value:a.getState_Value(),visible:a.getState_ValueVisible(),x:a.getState_X(),y:a.getState_Y(),rotation:a.getState_Rotation(),size:a.getState_FontSize()});}return rows;
