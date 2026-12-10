@@ -7,7 +7,7 @@ Interactive diagnostic firmware for this project's **XIAO nRF52840 Sense Plus**.
 Use Arduino CLI and Python 3 on Linux/macOS (scripts use Bash). The exact board target is `Seeeduino:nrf52:xiaonRF52840SensePlus` from **Seeed nRF52 Boards 1.1.13**, not the mbed core or the older Sense variant.
 
 ```bash
-cd LoRa_Tracker/firmware
+cd firmware  # from the repository root
 ./setup.sh
 # Seeed's packaging step requires this utility on PATH:
 python3 -m venv .venv
@@ -17,7 +17,7 @@ export PATH="$PWD/.venv/bin:$PATH"
 ./build.sh
 ```
 
-`ARDUINO_CLI=/path/to/arduino-cli` overrides the CLI executable. `setup.sh` installs the pinned board package and BME280 2.3.0, BusIO 1.17.4, Unified Sensor 1.1.15 and TinyGPSPlus 1.0.3. BLE, PDM, SPIFlash and USB are bundled with the pinned board core. Build products remain in ignored `build/`. Do not commit `.venv/`.
+`ARDUINO_CLI=/path/to/arduino-cli` overrides the CLI executable. `setup.sh` installs the pinned board package and BME280 2.3.0, BusIO 1.17.4, Unified Sensor 1.1.15, TinyGPSPlus 1.0.3 and ArduinoJson 7.4.3. BLE, PDM, SPIFlash and USB are bundled with the pinned board core. Build products remain in ignored `build/`. Do not commit `.venv/`.
 
 **Use `build.sh`:** it passes `CONFIG_NFCT_PINS_AS_GPIOS` and `CONFIG_GPIO_AS_PINRESET` to the core. At first boot Nordic startup code persistently configures the NFC-shared pins as GPIO and P0.18 as reset, then may reboot. This disables NFC antenna functionality, which is required because this PCB uses those pins for GPS. `status` prints the actual UICR values; GPS is inhibited if the NFC mux is still enabled. A bare Arduino IDE build without these flags is not equivalent. No firmware erase/recovery procedure is run by these scripts.
 

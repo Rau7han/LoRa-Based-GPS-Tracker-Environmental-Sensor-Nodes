@@ -4,7 +4,7 @@ This adds a bounded, best-effort relay to the existing two trackers and SX1262 g
 
 ## Radio and forwarding
 
-Existing settings remain 866 MHz, SF7, BW125, CR4/5, preamble12, private sync0x12, normal IQ, 0 dBm. These are the existing India bench settings, not a worldwide band configuration. Keep antennas attached to all radios. Continuous receive/relaying consumes more battery than sleeping; this is not a low-power mesh protocol.
+The December 8 build uses 866 MHz, SF7, BW125, CR4/5, preamble12, private sync0x12, normal IQ, +22 dBm requested. These are the existing India bench settings, not a worldwide band configuration. Keep antennas attached to all radios. Continuous receive/relaying consumes more battery than sleeping; this is not a low-power mesh protocol.
 
 Each tracker broadcasts its sensor page to REYAX address 0. Both the gateway and peer can hear it. The peer forwards an original packet once to address3 after a randomized delay. A forwarded packet is never forwarded again. Maximum path: origin → one relay → gateway. There is no fixed rooftop role, route discovery, unlimited flooding, or store-and-forward after a long outage. Transmit queues have eight entries and reject overflow; transmissions wait for modem completion and have a timeout. Collisions or fading can lose samples. Gateway commands are broadcast, and the non-target peer forwards each original command once to its destination. Only the target acts on it. Vibration retains its existing five-second stop and cooldown; `ping` verifies the command path without motor motion.
 

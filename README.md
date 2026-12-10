@@ -1,10 +1,10 @@
 # LoRa GPS & Sensor Node
 
+![FIELDLINK tracker in its open base beside the gateway and laptop on the rooftop](assets/photos/fieldlink-rooftop.jpg)
+
 Two battery-powered sensor nodes, one LoRa gateway, and a local laptop dashboard. Each custom node combines GPS, environmental sensing, motion sensing and a vibration output. Either node can forward the other node's packets to the gateway using a one-relay protocol.
 
-![Two tracker nodes and gateway](assets/photos/network-overview.jpg)
-
-**Review-stage project.** This repository collects the current firmware, customized FIELDLINK dashboard, electronics archives and enclosure sources. The repository is private while documentation and hardware release files are reviewed. Bench radio tests are recorded in the project history; outdoor GPS, range, route replay and geofence crossing still require field verification.
+**Review-stage project.** This repository collects the current firmware, customized FIELDLINK dashboard, electronics archives and enclosure sources. The repository is private while documentation and hardware release files are reviewed. The December field tests captured an outdoor GPS route and changes in rooftop temperature. Maximum radio range, battery runtime and geofence crossing alerts still need field measurements.
 
 ## What it does
 
@@ -31,6 +31,8 @@ This is a small mesh-like relay system, not an arbitrary multi-hop mesh, LoRaWAN
 ![Assembled tracker PCB](assets/photos/tracker-pcb.jpg)
 
 The tracker PCB is approximately 70 × 36 × 1.6 mm with two copper layers. The selected battery reference is SPB-053450, labelled 1800 mAh, 50 × 34 × 5 mm. Actual battery runtime has not been established.
+
+Build references: [tracker schematic (PDF)](docs/bom-and-pinouts/Tracking-schematic.pdf) and [assembly BOM (CSV)](docs/bom-and-pinouts/Tracker-assembly-BOM.csv).
 
 ## Packet flow
 
@@ -89,6 +91,10 @@ Sensor records use local SQLite storage; Traccar tracking uses its local databas
 Use the pinned toolchains in the firmware documentation. Tracker target: `Seeeduino:nrf52:xiaonRF52840SensePlus`; gateway target: `esp32:esp32:XIAO_ESP32S3`.
 
 ```bash
+bash firmware/setup.sh
+python3 -m venv firmware/.venv
+firmware/.venv/bin/pip install adafruit-nrfutil==0.5.3.post16
+export PATH="$PWD/firmware/.venv/bin:$PATH"
 cd firmware/tracker_dashboard
 bash build.sh
 ```
@@ -97,7 +103,7 @@ Flash the same tracker build to both boards, resolving the actual USB ports firs
 
 For the gateway, copy `firmware/web_dashboard/secrets.example.h` to a local `secrets.h` and supply your own Wi-Fi settings. Never commit that file or distribute a compiled binary containing your credentials. Keep generated protocol headers synchronized with `firmware/mesh/protocol.h`.
 
-The existing bench RF profile uses 866 MHz, SF7, 125 kHz bandwidth and 0 dBm. This is **not a worldwide default**: select frequency, power and airtime settings permitted at the test location, and use suitable antennas. Attach the LoRa antennas before transmitting.
+The December 8 tracker and gateway sketches request +22 dBm at 866 MHz, SF7 and 125 kHz bandwidth. Earlier bench tests used 0 dBm. Actual radiated power was not measured. Before transmitting, fit matching antennas and select a frequency, power and airtime permitted at the test location.
 
 ### Controller pin notes
 
@@ -130,13 +136,22 @@ Large CAD models, PDFs and archives use Git LFS. Selected JPEG photos are stored
 
 ## Verification and release limits
 
-The previously recorded hardware bench work exercised direct links, forwarding in both directions and command forwarding. Forced-relay checks suppressed a direct path in software; they do not establish outdoor RF range. Current photos and screenshots document assembly and sensor views, not completed outdoor GPS routes.
+- **Relay bench test.** Both trackers delivered telemetry and command replies through their peer when the gateway suppressed direct reception. One command path needed a retry.
+- **Outdoor GPS, December 8.** With Node 2 on the roof, FIELDLINK replayed 88 stored positions from Node 1. Traccar reported 0.51 km for Node 1 and 0.63 km for stationary Node 2. Drift affects those totals. The route does not establish radio range.
+- **Environment, December 9.** Both boards reached about 42.1 °C near 10:50 AM IST and cooled toward 32 °C after the rooftop test. Sunlight can heat the board above ambient air temperature.
 
 Before manufacturing another revision, reconcile the native project with the intended PCB. The collected hardware archives are historical and are **not a newly approved fabrication release**. Review active GPS antenna bias, RF impedance/stackup, regulator layout/current capability and the dated design notes. See [manufacturing status](manufacturing/README.md).
 
 The current tracker enclosure is an open base without a matching lid or weatherproof rating. Archived lids are not automatically compatible. Confirm real component, cable, screw and battery fit before printing a production batch.
 
 A single-cell LiPo reaches about 4.2 V when full. This PCB's battery connector uses pin 1 positive and pin 2 ground; verify cable polarity with a meter. RUN/standby is not a hard battery disconnect. Begin hardware checks with the battery disconnected and stop if a component heats unexpectedly.
+
+## Engineering and troubleshooting notes
+
+- **GPS serial port.** Physical D14 and D15 are P0.09 and P0.10. The pinned Seeed core names them PIN_NFC1 and PIN_NFC2 (Arduino indices 33 and 34). If the receiver sends valid NMEA sentences but sees no satellites outdoors, check sky view and the active antenna's required DC bias at the feed.
+- **Power and standby.** D1 and Q1 select the USB or battery supply path. U9 grounds RUN_EN in standby. The TPS3808 supervisor shares that line with the regulator enable and XIAO reset pad. External reset must be enabled for the controller to stay in reset. Disconnect USB and battery before resistance checks.
+- **Repeat fabrication.** The GPS feed measures about 2.61 mm on top copper with ground below. Its 0.9 mm width has no confirmed 50 Ω stackup. Check it with the fabricator and review the buck-boost inductor paths before a repeat order. The NextPCB quote parser reported a minimum drill near 0.305 mm. Copper weight, finish and ordered quantity lack a final order record.
+- **Relay diagnostics.** The original sender, boot session and sequence distinguish new packets from repeats. A randomized delay and one-relay limit bound forwarding. A command acknowledgement reports software state. Verify physical vibration separately. The controlled relay tests suppressed direct packets in gateway software. Outdoor range and battery runtime still need measured tests.
 
 ## Tests
 

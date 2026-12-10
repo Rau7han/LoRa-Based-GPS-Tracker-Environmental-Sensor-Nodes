@@ -14,7 +14,7 @@ Telemetry includes BME280 temperature/RH/pressure, 6-axis IMU readings, GPS NMEA
 
 The vibration button sends a directed 5-second command. The tracker times stopping locally and deduplicates repeated command IDs; both ends enforce a cooldown. The UI distinguishes sent, started, stopped, busy, driver_error and timeout states. These are software/driver acknowledgements, not proof of physical motor movement. The webpage uses a per-boot request token to prevent blind cross-site motor commands. There is no user login, TLS or RF encryption; use only on the trusted local bench network, with no port forwarding.
 
-LoRa settings: 866 MHz, SF7, BW125 kHz, CR4/5, preamble12, private sync0x12, normal IQ, 0 dBm. India is the assumed location. Trackers have addresses 1/2 and gateway address 3. Every transmitter must have an appropriate LoRa antenna connected, including the Wio for vibration commands. The ESP32's Wi-Fi antenna is separate from its LoRa antenna.
+LoRa settings: 866 MHz, SF7, BW125 kHz, CR4/5, preamble12, private sync0x12, normal IQ, +22 dBm requested. India is the assumed location. Trackers have addresses 1/2 and gateway address 3. Every transmitter must have an appropriate LoRa antenna connected, including the Wio for vibration commands. The ESP32's Wi-Fi antenna is separate from its LoRa antenna.
 
 The observed REYAX v0.4.8 proprietary frame layout is destination LE16, source LE16, length U8, then payload; this is a bench-verified format for these modules, not a general REYAX interoperability specification.
 

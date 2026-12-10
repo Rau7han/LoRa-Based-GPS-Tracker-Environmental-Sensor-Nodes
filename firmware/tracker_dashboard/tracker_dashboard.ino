@@ -73,7 +73,7 @@ bool configureRadio(){
  bool awake=false;
  for(int i=0;i<3&&!awake;i++){awake=at("AT");if(!awake)serviceWait(200);}
  if(!awake)return false;
- return at("AT+MODE=0")&&at("AT+BAND=866000000")&&at("AT+PARAMETER=7,7,1,12")&&at(String("AT+ADDRESS=")+nodeId)&&at("AT+CRFOP=0");
+ return at("AT+MODE=0")&&at("AT+BAND=866000000")&&at("AT+PARAMETER=7,7,1,12")&&at(String("AT+ADDRESS=")+nodeId)&&at("AT+CRFOP=22");
 }
 void setup(){
  Serial.begin(115200);uint32_t waitStart=millis();while(!Serial&&millis()-waitStart<15000)delay(10);
@@ -85,7 +85,8 @@ void setup(){
  if(imuOK)imuOK=wr(Wire1,IMU,0x12,0x44)&&wr(Wire1,IMU,0x10,0x40)&&wr(Wire1,IMU,0x11,0x40);
  Serial.println("BOOT BME");bmeOK=bme.begin(0x76,&Wire);Serial.println("BOOT DRV");drvOK=rd(Wire,DRV,0,&id,1)&&(id>>5)==7&&!(id&3);Serial.println("BOOT flash");flashOK=flash.begin();Serial.println("BOOT mic");micTest();Serial.println("BOOT radio");
  radioReady=configureRadio();
- Serial.printf("DASHBOARD tracker=%d radio=%d bme=%d imu=%d drv=%d mic=%d\n",TRACKER_ID,radioReady,bmeOK,imuOK,drvOK,micRunning);
+ if(radioReady)at("AT+CRFOP=?");
+ Serial.printf("DASHBOARD txPowerDbm=22 tracker=%d radio=%d bme=%d imu=%d drv=%d mic=%d\n",TRACKER_ID,radioReady,bmeOK,imuOK,drvOK,micRunning);
  nextPacket=millis()+TRACKER_ID*2000;gpsScanAt=millis();
 }
 void loop(){
@@ -100,6 +101,6 @@ void loop(){
  static uint32_t retry=0;
  if(!imuOK&&millis()-retry>10000){retry=millis();uint8_t id=0;imuOK=rd(Wire1,IMU,0x0F,&id,1)&&id==0x6A;if(imuOK)imuOK=wr(Wire1,IMU,0x12,0x44)&&wr(Wire1,IMU,0x10,0x40)&&wr(Wire1,IMU,0x11,0x40);Serial.printf("IMU retry id=%02X ok=%d\n",id,imuOK);}
  if(!micRunning)micTest();
- while(Serial.available()){auto st=consoleLine.feed(char(Serial.read()));if(st==LineState::Ready){if(identityCommand(consoleLine.text())){}else if(!strcmp(consoleLine.text(),"mesh"))meshStatus();else if(!strcmp(consoleLine.text(),"info"))Serial.printf("DASHBOARD tracker=%d radio=%d motor=%d\n",TRACKER_ID,radioReady,motorRunning);else if(!strcmp(consoleLine.text(),"stop"))motorStop();else if(!strcmp(consoleLine.text(),"pins")){Serial.printf("GPIO power=%d cnf=%08lX out=%08lX sclcnf=%08lX sdacnf=%08lX twi=%lu\n",digitalRead(PIN_LSM6DS3TR_C_POWER),(unsigned long)NRF_P1->PIN_CNF[8],(unsigned long)NRF_P1->OUT,(unsigned long)NRF_P0->PIN_CNF[27],(unsigned long)NRF_P0->PIN_CNF[7],(unsigned long)NRF_TWIM1->ENABLE);}}}
+ while(Serial.available()){auto st=consoleLine.feed(char(Serial.read()));if(st==LineState::Ready){if(identityCommand(consoleLine.text())){}else if(!strcmp(consoleLine.text(),"mesh"))meshStatus();else if(!strcmp(consoleLine.text(),"info"))Serial.printf("DASHBOARD txPowerDbm=22 tracker=%d radio=%d motor=%d\n",TRACKER_ID,radioReady,motorRunning);else if(!strcmp(consoleLine.text(),"stop"))motorStop();else if(!strcmp(consoleLine.text(),"pins")){Serial.printf("GPIO power=%d cnf=%08lX out=%08lX sclcnf=%08lX sdacnf=%08lX twi=%lu\n",digitalRead(PIN_LSM6DS3TR_C_POWER),(unsigned long)NRF_P1->PIN_CNF[8],(unsigned long)NRF_P1->OUT,(unsigned long)NRF_P0->PIN_CNF[27],(unsigned long)NRF_P0->PIN_CNF[7],(unsigned long)NRF_TWIM1->ENABLE);}}}
  delay(1);
 }

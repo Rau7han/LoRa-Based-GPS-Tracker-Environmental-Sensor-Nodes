@@ -19,11 +19,11 @@ void IRAM_ATTR onReceive(){received=true;}
 void listen(){radioError=radio.startReceive();radioReady=radioError==RADIOLIB_ERR_NONE;if(!radioReady)Serial.printf("RADIO receive error=%d\n",radioError);}
 void initializeRadio(){
  radioReady=false;received=false;radio.tcxoVoltage=RadioLibTCXOVoltage_t::Voltage1V8;
- ConfigLoRa_t cfg;cfg.frequency=866000000;cfg.bandwidth=125000;cfg.spreadingFactor=7;cfg.codingRate=5;cfg.syncWord=0x12;cfg.preambleLength=12;cfg.power=0;
+ ConfigLoRa_t cfg;cfg.frequency=866000000;cfg.bandwidth=125000;cfg.spreadingFactor=7;cfg.codingRate=5;cfg.syncWord=0x12;cfg.preambleLength=12;cfg.power=22;
  radioError=radio.begin(cfg);
  if(!radioError)radioError=radio.setDio2AsRfSwitch(true);
  if(!radioError){radio.setRfSwitchPins(38,RADIOLIB_NC);radio.setIrqAction(onReceive);listen();}
- Serial.printf("RADIO init=%d ready=%d recoveries=%lu\n",radioError,radioReady,(unsigned long)radioRecoveries);
+ Serial.printf("RADIO txPowerDbm=22 init=%d ready=%d recoveries=%lu\n",radioError,radioReady,(unsigned long)radioRecoveries);
 }
 const char page[] PROGMEM=R"HTML(<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tracker bench</title><style>body{font:16px system-ui;margin:24px;max-width:1100px;background:#f5f5f5;color:#222}section{background:white;border:1px solid #ccc;padding:16px;margin:16px 0}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:7px;border-bottom:1px solid #ddd}button{padding:10px}pre{white-space:pre-wrap}.bad{color:#a00}</style></head><body><h1>LoRa tracker bench</h1><p id="net">Connecting…</p><p>Each sensor group updates about every 22 seconds. Stale: over 45 seconds. Microphone values are PCM levels, not dB SPL or audio. Battery is an estimate; USB can affect it.</p><main id="nodes"></main><p>No cloud connection. Motor stops locally after five seconds. Button acknowledgement reports driver commands, not confirmed physical motion.</p><script>
 const token='TOKEN_VALUE';
@@ -35,7 +35,7 @@ update();setInterval(update,2000);
 </script></body></html>)HTML";
 void respond(int code,const String& s){server.sendHeader("Cache-Control","no-store");server.send(code,"application/json",s);}
 bool online(Node& n){for(int j=0;j<4;j++)if(n.seen[j]&&millis()-n.seen[j]<45000)return true;return false;}
-String snapshot(){JsonDocument d;d["ip"]=WiFi.softAPIP().toString();d["radio"]=radioReady;d["radioError"]=radioError;d["radioRecoveries"]=radioRecoveries;d["packets"]=packets;d["errors"]=errors;d["meshVersion"]=1;d["meshDuplicates"]=meshDuplicates;d["meshTestDropDirect"]=meshDropDirect;auto list=d["nodes"].to<JsonArray>();const char* keys[]={"env","imu","gps","health"};for(auto& n:nodes){auto o=list.add<JsonObject>();o["rssi"]=n.rssi;o["snr"]=n.snr;o["online"]=online(n);o["hop"]=n.hop;o["via"]=n.via;o["directPackets"]=n.direct;o["relayedPackets"]=n.relayed;o["duplicates"]=n.duplicates;o["ackHop"]=n.ackHop;if(n.command&&millis()-n.commandAt>12000&&(n.status=="sent"||n.status=="started"))n.status="timeout: no stop acknowledgement";o["commandStatus"]=n.status;o["commandBusy"]=n.command&&millis()-n.commandAt<10000;for(int j=0;j<4;j++)if(n.seen[j]){o[keys[j]]["age"]=(millis()-n.seen[j])/1000;JsonDocument x;deserializeJson(x,n.data[j]);o[keys[j]]["data"]=x;}}String s;serializeJson(d,s);return s;}
+String snapshot(){JsonDocument d;d["ip"]=WiFi.softAPIP().toString();d["radio"]=radioReady;d["radioError"]=radioError;d["txPowerDbm"]=22;d["radioRecoveries"]=radioRecoveries;d["packets"]=packets;d["errors"]=errors;d["meshVersion"]=1;d["meshDuplicates"]=meshDuplicates;d["meshTestDropDirect"]=meshDropDirect;auto list=d["nodes"].to<JsonArray>();const char* keys[]={"env","imu","gps","health"};for(auto& n:nodes){auto o=list.add<JsonObject>();o["rssi"]=n.rssi;o["snr"]=n.snr;o["online"]=online(n);o["hop"]=n.hop;o["via"]=n.via;o["directPackets"]=n.direct;o["relayedPackets"]=n.relayed;o["duplicates"]=n.duplicates;o["ackHop"]=n.ackHop;if(n.command&&millis()-n.commandAt>12000&&(n.status=="sent"||n.status=="started"))n.status="timeout: no stop acknowledgement";o["commandStatus"]=n.status;o["commandBusy"]=n.command&&millis()-n.commandAt<10000;for(int j=0;j<4;j++)if(n.seen[j]){o[keys[j]]["age"]=(millis()-n.seen[j])/1000;JsonDocument x;deserializeJson(x,n.data[j]);o[keys[j]]["data"]=x;}}String s;serializeJson(d,s);return s;}
 void state(){respond(200,snapshot());}
 bool sendMeshCommand(int id,const char* command,uint32_t q,int via=0){
  if(!radioReady||id<1||id>2||via<0||via>2||via==id)return false;
