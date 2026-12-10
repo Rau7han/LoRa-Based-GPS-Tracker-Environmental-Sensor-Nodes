@@ -1,10 +1,10 @@
-# LoRa GPS & Sensor Node
+# LoRa-Based GPS Tracker & Environmental Sensor Nodes
 
 ![FIELDLINK tracker in its open base beside the gateway and laptop on the rooftop](assets/photos/fieldlink-rooftop.jpg)
 
 Two battery-powered sensor nodes, one LoRa gateway, and a local laptop dashboard. Each custom node combines GPS, environmental sensing, motion sensing and a vibration output. Either node can forward the other node's packets to the gateway using a one-relay protocol.
 
-**Review-stage project.** This repository collects the current firmware, customized FIELDLINK dashboard, electronics archives and enclosure sources. The repository is private while documentation and hardware release files are reviewed. The December field tests captured an outdoor GPS route and changes in rooftop temperature. Maximum radio range, battery runtime and geofence crossing alerts still need field measurements.
+This repository includes the tracker and gateway sketches, the FIELDLINK dashboard, PCB design files and the printable enclosure. The December field tests captured an outdoor GPS route and changes in rooftop temperature. Maximum radio range, battery runtime and geofence crossing alerts still need field measurements.
 
 ## What it does
 
@@ -51,8 +51,8 @@ See [protocol and relay documentation](firmware/mesh/README.md). Continuous list
 The current installation targets Linux with Java 21+, Node.js 24+, Python 3 and Git. See [the detailed dashboard guide](software/local_dashboard/README.md) for USB bridge dependencies, local services and map setup.
 
 ```bash
-git clone https://github.com/Rau7han/LoRa-GPS-Sensor-Node.git
-cd LoRa-GPS-Sensor-Node
+git clone https://github.com/Rau7han/LoRa-Based-GPS-Tracker-Environmental-Sensor-Nodes.git
+cd LoRa-Based-GPS-Tracker-Environmental-Sensor-Nodes
 git lfs install
 git lfs pull
 cd software/local_dashboard
@@ -77,6 +77,16 @@ The backend/frontend version is pinned to Traccar **6.18.0**. The exact customiz
 ![FIELDLINK sensor dashboard](assets/screenshots/08-dark-theme-sensor-dashboard.jpg)
 
 Sensor records use local SQLite storage; Traccar tracking uses its local database. No production database, GPS history, private network configuration or account credentials are included. Regional offline map packages are downloaded separately; see [map instructions](software/local_dashboard/docs/maps.md).
+
+## FIELDLINK dashboard gallery
+
+Select a screenshot to see the readings at full size.
+
+| Rooftop temperature, humidity and pressure | Acceleration and gyroscope |
+| --- | --- |
+| [![Temperature, humidity and pressure during the rooftop test](assets/screenshots/rooftop-environment.jpg)](assets/screenshots/rooftop-environment.jpg) | [![Tracker acceleration and gyroscope history](assets/screenshots/imu-history.jpg)](assets/screenshots/imu-history.jpg) |
+| **Battery voltage estimate** | **Microphone RMS and peak levels** |
+| [![Estimated tracker battery voltage over time](assets/screenshots/battery-voltage.jpg)](assets/screenshots/battery-voltage.jpg) | [![Microphone RMS and peak levels over time](assets/screenshots/microphone-levels.jpg)](assets/screenshots/microphone-levels.jpg) |
 
 ## Firmware
 
