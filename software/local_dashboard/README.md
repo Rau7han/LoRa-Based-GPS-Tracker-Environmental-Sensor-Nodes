@@ -2,20 +2,28 @@
 
 A desktop dashboard built on **Traccar 6.18.0 and Traccar Web 6.18.0**, with a local gateway bridge and offline maps. Tracking, geofencing, replay and reports use Traccar. Environmental, IMU, radio and microphone history is stored in a separate local SQLite journal so readings survive periods without GPS.
 
-## Open and run
+## Install and run
 
-Open **http://localhost:8082** on this laptop. The initial administrator credentials are in `runtime/admin.json` (owner-readable, excluded from Git). Change your password in account settings if desired; the initial file is not updated automatically.
+Use a Linux machine with a running systemd user session, Python 3, Java 21+, Node.js 24+ with npm, and Git. Clone the repository into a path without spaces. From the repository root, run:
 
 ```bash
-cd /home/raushan/projects/LoRa_Tracker/software/local_dashboard
+cd software/local_dashboard
+python3 scripts/setup.py
+```
+
+Setup downloads the Traccar backend, builds the included frontend, starts the local services and creates the initial administrator and device records. Open **http://localhost:8082** and sign in with the credentials in `runtime/admin.json`. Git ignores this file. If you change your password in the dashboard, use the new password on subsequent sign-ins. The file still contains the initial password.
+
+For later sessions, run these commands from `software/local_dashboard`:
+
+```bash
 python3 scripts/manage.py start
 python3 scripts/manage.py status
 python3 scripts/manage.py stop
 ```
 
-Start installs two **user** systemd services, without sudo. They restart on failure and continue after the terminal closes. They are not enabled at login automatically. To enable that explicitly: `systemctl --user enable fieldlink-traccar fieldlink-dashboard`.
+Start installs the dashboard and Traccar as **user** systemd services without sudo. They restart on failure. To start them automatically at login, run `systemctl --user enable fieldlink-traccar fieldlink-dashboard`. The status command shows the service status and checks the dashboard's `/health` endpoint.
 
-Ports: dashboard/proxy **8082**, internal Traccar **8083**, OsmAnd **5055**. All bind to localhost; no firewall opening or remote access is required. Java 21+ and Node.js 24+ are required. Docker was not usable by this account, so this installation uses the official native Java release.
+The dashboard listens on port **8082**, internal Traccar on **8083** and OsmAnd ingestion on **5055**. All three bind to localhost.
 
 ## Use
 
@@ -57,19 +65,33 @@ The main dashboard uses radio telemetry age for node online/offline status. Trac
 
 - `bridge/`: HTTP gateway ingestion, SQLite journal, retry, authentication proxy, SSE and offline map serving.
 - `config/`: safe default configuration and Traccar settings.
-- `frontend/`: local working fork of Traccar Web; generated/ignored in the parent repository.
+- `frontend/`: tracked FIELDLINK frontend source, based on Traccar Web 6.18.0.
 - `src/traccar-web.patch`: complete custom frontend changes against the pinned upstream revision, including new source files.
 - `scripts/`: setup, services, backups and offline map import/download.
-- `tests/`, `reports/`: verification code/results, with synthetic tests clearly distinguished from hardware.
+- `tests/`: automated software checks, including synthetic integration tests.
 - `runtime/`: downloaded dependencies, databases, secrets and maps; never commit this directory.
 
-On a compatible Linux laptop with Java 21+, Node 24+, Git and a user systemd session, run `python3 scripts/setup.py`. It downloads the official backend, clones the pinned frontend, applies the patch, builds and starts locally. Existing frontend source is preserved. Network is needed for installation and map downloads, not for normal local use. Install map assets separately as described in [docs/maps.md](docs/maps.md).
+Setup runs `npm ci` and `npm run build` in the included `frontend/` directory. If that directory is missing, setup clones Traccar Web 6.18.0, verifies the pinned commit and applies the saved patch before building. Install offline map assets separately using the [map guide](docs/maps.md).
 
-For development: `cd frontend && npm start` (localhost:3000, proxied to the local service). Production: `npm run build`, then refresh localhost:8082. Upstream frontend commit: `b168d6e40a5336f28dccfaa360d07309f4b8f85f` (v6.18.0). Preserve Traccar's license/notices. No GitHub publication was performed in this task.
+From `frontend/`, run `npm start` for the development server or `npm run build` to rebuild the files served at localhost:8082. The upstream frontend commit is `b168d6e40a5336f28dccfaa360d07309f4b8f85f` (v6.18.0). Preserve Traccar's license and notices.
 
 ## Verification and current limits
 
-`npm test` runs journal, normalization, retries and map-range tests. `python3 tests/integration.py` checks the live backend with a temporary synthetic device that is deleted afterward, including first-fix distance, sensors, history, login, device isolation, SSE and WebSocket upgrade. Reports are in `reports/`.
+Run these commands from `software/local_dashboard` to install the frontend dependencies and run the dashboard's automated tests:
+
+```bash
+npm --prefix frontend ci
+npm test
+```
+
+With the local services running, run the live integration test from the same directory:
+
+```bash
+mkdir -p reports
+python3 tests/integration.py
+```
+
+The test uses a temporary device and user, cleans them up afterward, and writes its results to `reports/integration-verification.json`.
 
 The user confirmed the custom dashboard is visible. Automated browser inspection was unavailable in this session. After uploads, **both physical trackers delivered all four telemetry page types through LoRa → Wio → USB → local journal/dashboard API**. Environmental and IMU validity, microphone and driver status were positive. Home Wi-Fi remains intermittent, so the configured USB transport is used. During that indoor test both GPS modules sent NMEA with zero satellites. A later outdoor run recorded 88 Node 1 positions for replay. See the [field results](../../README.md#verification-and-release-limits). Flash initialization reports false. Battery voltage is not calibrated, and physical motor movement was not tested in this session. See the final verification report for current observations. Synthetic integration tests do not prove RF or GPS operation.
 

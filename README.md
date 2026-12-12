@@ -167,6 +167,7 @@ A single-cell LiPo reaches about 4.2 V when full. This PCB's battery connector u
 
 ```bash
 cd software/local_dashboard
+npm --prefix frontend ci
 npm test
 ```
 
