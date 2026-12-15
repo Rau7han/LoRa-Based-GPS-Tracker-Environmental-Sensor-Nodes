@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Start/stop/status/backup FIELDLINK using local user services, without sudo."""
-import argparse,datetime,json,os,shutil,subprocess,tarfile,urllib.request
+import argparse,datetime,json,shutil,subprocess,tarfile,tempfile,urllib.request
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 CONFIG=json.loads((ROOT/'config/local.json').read_text()) if (ROOT/'config/local.json').exists() else {}
@@ -32,15 +32,19 @@ elif a.action=='status':
  except Exception as e:print(e)
 elif a.action=='backup':
  active=[u for u in UNITS if subprocess.run(['systemctl','--user','is-active','--quiet',u]).returncode==0]
- run('systemctl','--user','stop',*reversed(UNITS))
- dest=ROOT/'runtime/backups';dest.mkdir(parents=True,exist_ok=True)
- archive=dest/('fieldlink-'+datetime.datetime.now().strftime('%Y%m%d-%H%M%S')+'.tar.gz')
  try:
-  old=os.umask(0o077)
-  with tarfile.open(archive,'w:gz') as tar:
-   for rel in ['runtime/traccar/data','runtime/telemetry.sqlite','runtime/admin.json','config']:
-    source=ROOT/rel
-    if source.exists():tar.add(source,arcname=rel)
-  os.umask(old);print('Private backup:',archive)
+  run('systemctl','--user','stop',*reversed(UNITS))
+  dest=ROOT/'runtime/backups'
+  dest.mkdir(parents=True,exist_ok=True)
+  archive=dest/('fieldlink-'+datetime.datetime.now().strftime('%Y%m%d-%H%M%S')+'.tar.gz')
+  with tempfile.TemporaryDirectory(prefix='.fieldlink-',dir=dest) as staging:
+   staged=Path(staging)/archive.name
+   with tarfile.open(staged,'w:gz') as tar:
+    for rel in ['runtime/traccar/data','runtime/telemetry.sqlite','runtime/admin.json','config']:
+     source=ROOT/rel
+     if source.exists():tar.add(source,arcname=rel)
+   staged.chmod(0o600)
+   staged.replace(archive)
+  print('Private backup:',archive)
  finally:
   if active:run('systemctl','--user','start',*active)
