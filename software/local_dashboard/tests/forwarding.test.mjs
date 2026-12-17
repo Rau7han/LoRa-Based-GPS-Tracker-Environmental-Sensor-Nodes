@@ -23,6 +23,18 @@ test('Offline PMTiles range serving, HEAD and invalid ranges',async()=>{
  try{
   let r=await fetch(url+'/offline-maps/test.pmtiles',{headers:{Range:'bytes=0-6'}});assert.equal(r.status,206);assert.equal(await r.text(),'PMTiles');assert.equal(r.headers.get('content-range'),'bytes 0-6/17');
   r=await fetch(url+'/offline-maps/test.pmtiles',{method:'HEAD'});assert.equal(r.headers.get('content-length'),'17');assert.equal(await r.text(),'');
+  const rangedHead = await fetch(url+'/offline-maps/test.pmtiles', {
+   method: 'HEAD',
+   headers: { Range: 'bytes=0-6' },
+  });
+  assert.equal(rangedHead.status, 200);
+  assert.equal(rangedHead.headers.get('content-length'), '17');
+  assert.equal(rangedHead.headers.has('content-range'), false);
+  assert.equal(await rangedHead.text(), '');
+  const suffix = await fetch(url+'/offline-maps/test.pmtiles', { headers: { Range: 'Bytes=-3' } });
+  assert.equal(suffix.status, 206);
+  assert.equal(suffix.headers.get('content-range'), 'bytes 14-16/17');
+  assert.equal(await suffix.text(), '789');
   r=await fetch(url+'/offline-maps/test.pmtiles',{headers:{Range:'bytes=50-60'}});assert.equal(r.status,416);
   r=await fetch(url+'/offline-maps/missing.pmtiles');assert.equal(r.status,404);
  }finally{await close(server);rmSync(dir,{recursive:true});}
