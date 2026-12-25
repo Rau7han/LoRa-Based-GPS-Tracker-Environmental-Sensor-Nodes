@@ -31,12 +31,13 @@ export class Store {
  }
  snapshot(state,now=Date.now()) {
   let added=0;
-  for(const [index,node] of (state.nodes||[]).entries()) {
+  for(const node of state.nodes||[]) {
    const pages=groups.map(type=>node[type]).filter(p=>p?.data&&Number.isFinite(p.age)&&p.age>=0&&p.age<86400).sort((a,b)=>b.age-a.age||a.data.q-b.data.q);
-   const newest=Math.max(-1,...pages.map(p=>p.data.q));
+   // Packet counters can reset on reboot, so prefer reception age.
+   const newest=pages.at(-1);
    for(const page of pages) {
     const mapping=this.config.nodes.find(n=>n.radioId===page.data.id);if(!mapping)continue;
-    const metrics=page.data.q===newest?{rssi:node.rssi,snr:node.snr}:{};
+    const metrics=page===newest?{rssi:node.rssi,snr:node.snr}:{};
     if(this.ingest(mapping.uniqueId,page.data,now-Math.round(page.age*1000),metrics))added++;
    }
   }
