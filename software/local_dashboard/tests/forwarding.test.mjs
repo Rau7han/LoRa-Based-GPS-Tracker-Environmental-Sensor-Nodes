@@ -17,6 +17,37 @@ test('No-fix telemetry stays local; valid fixes include fresh sensors and retry 
   s.ingest('NODE_001',{id:1,q:4,up:60,type:'gps',fix:true,lat:12.91,lon:77.51},now+60000);await s.flush(url);assert.equal(requests[2].has('temperature'),false);
  }finally{s.close();await close(server);rmSync(dir,{recursive:true});}
 });
+test('Forwarded GPS fixes inherit sensor values without inheriting mesh routing', async () => {
+ const requests = [];
+ const server = http.createServer(async (req, res) => {
+  let body = '';
+  for await (const chunk of req) body += chunk;
+  requests.push(new URLSearchParams(body));
+  res.writeHead(200).end();
+ });
+ const url = await listen(server);
+ const store = new Store(':memory:', { nodes: [{ radioId: 1, uniqueId: 'NODE_001' }] });
+ const now = Date.now();
+ try {
+  const fix = { id: 1, type: 'gps', fix: true, lat: 12.9, lon: 77.5 };
+  const mesh = { boot: 123, message: 1, hop: 1, via: 2, rssi: -88, snr: 7 };
+  assert(store.ingest('NODE_001', { id: 1, q: 1, up: 20, type: 'env', c: 25, ok: true, _mesh: mesh }, now - 2000));
+  assert(store.ingest('NODE_001', { ...fix, q: 2, up: 21 }, now - 1000));
+  assert(store.ingest('NODE_001', { ...fix, q: 3, up: 22, _mesh: { ...mesh, message: 3, hop: 0, via: 0, rssi: -72 } }, now));
+  await store.flush(url);
+  assert.equal(requests.length, 2);
+  assert.equal(requests[0].get('temperature'), '25');
+  assert.equal(requests[0].has('rssi'), false);
+  assert.equal([...requests[0].keys()].some(key => key.startsWith('mesh')), false);
+  assert.equal(requests[1].get('temperature'), '25');
+  assert.equal(requests[1].get('meshRoute'), 'direct');
+  assert.equal(requests[1].get('meshMessage'), '3');
+  assert.equal(requests[1].get('rssi'), '-72');
+ } finally {
+  store.close();
+  await close(server);
+ }
+});
 test('Offline PMTiles range serving, HEAD and invalid ranges',async()=>{
  const dir=mkdtempSync(path.join(tmpdir(),'fieldlink-maps-'));writeFileSync(path.join(dir,'test.pmtiles'),'PMTiles0123456789');
  const server=http.createServer((req,res)=>{if(!serveMap(req,res,new URL(req.url,'http://localhost'),dir)){res.writeHead(404);res.end();}});const url=await listen(server);

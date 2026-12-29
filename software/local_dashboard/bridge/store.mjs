@@ -1,5 +1,8 @@
 import { DatabaseSync } from 'node:sqlite';
 import { normalize, osmandParams, groups } from './telemetry.mjs';
+
+const packetOnlyAttributes = new Set(['sequence', 'nodeUptime', 'packetType', 'gpsValid', 'rssi', 'snr']);
+
 export class Store {
  constructor(file, config) {
   this.config=config;this.db=new DatabaseSync(file);this.db.exec(`PRAGMA journal_mode=WAL;PRAGMA busy_timeout=5000;
@@ -73,7 +76,10 @@ export class Store {
     const attributes={};
     for(const type of ['env','imu','health']) {
       const p=this.db.prepare('SELECT record FROM packets WHERE uid=? AND boot=? AND type=? AND received<=? AND received>=? ORDER BY received DESC,id DESC LIMIT 1').get(row.uid,row.boot,type,row.received,row.received-45000);
-      if(p)for(const [k,v] of Object.entries(JSON.parse(p.record).attributes))if(!['sequence','nodeUptime','packetType','gpsValid','rssi','snr'].includes(k))attributes[k]=v;
+      if(!p)continue;
+      for(const [key,value] of Object.entries(JSON.parse(p.record).attributes)) {
+       if(!packetOnlyAttributes.has(key)&&!key.startsWith('mesh'))attributes[key]=value;
+      }
     }
     record.attributes={...attributes,...record.attributes};
     const body=osmandParams(row.uid,record,row.received);
